@@ -1,3 +1,5 @@
+\FloatBarrier
+\clearpage
 \CourseSection{Introduction}\label{sec:introduction}
 
 \CourseSubsection{MSR Challenge and Project Motivation}
@@ -17,10 +19,4 @@ The scope is to define, calculate, and validate the five metrics on GitSkills in
 Deliverables include documented metric definitions, reproducible analysis code, visualizations, and a report interpreting the findings. Analyses requiring unavailable history or unsupported measurements will be narrowed or omitted, with exclusions and their implications documented. We intend to submit to the MSR 2027 Mining Challenge, subject to having sufficiently developed and validated findings for the December 18, 2026 abstract and December 23, 2026 paper deadlines~\cite{msr2027MiningChallenge}. Otherwise, work will continue according to the capstone schedule without compromising rigor to meet the conference deadline.
 
 A researcher will run the pipeline on a workstation using a fixed GitSkills snapshot and recorded configuration. External inputs comprise the dataset and selected repository histories; the system boundary covers data preparation through metric calculation and output generation. Operation assumes sufficient local storage and access to required histories, with batching used to manage memory limits. Figure~\ref{fig:system} provides an overview of this pipeline; Section~\ref{sec:functional-description} describes its components and interfaces.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth,trim=40bp 140bp 36bp 150bp,clip]{figures/490CapstoneProposalGeneralFigure1}
-\caption{Data flow from the GitSkills tables through the Python pipeline to the final metrics file.}
-\label{fig:system}
-\end{figure}
+\label{end:s1}
