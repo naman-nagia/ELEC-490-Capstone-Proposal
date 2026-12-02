@@ -39,7 +39,7 @@ Readability (F3.5) & Flesch--Kincaid grade for English prose and descriptions, w
 \end{longtable}
 \end{singlespace}
 
-Clone Coverage builds the near-clone families once, and Churn reuses them instead of building its own (Figure~\ref{fig:size-churn}). One representative of each exact-content group is split into overlapping three-token shingles, MinHash signatures with locality-sensitive hashing retrieve candidate pairs, and pairs whose Jaccard similarity meets the selected threshold are linked. Linked skills are combined into connected groups, so a family may contain members that do not all meet the threshold pairwise. Clone Coverage passes a \textit{family\_id} for every member, keyed by \textit{file\_sha} (IF-04). Cross-copy churn then orders each family by \textit{first\_commit\_at}, or by the repository's \textit{created\_at} when a skill has no history, links each member to its most similar earlier member, and counts the tokens added and removed along that link.
+The Churn module will not build its own clone groups. Clone Coverage finds the near-clone families first: it splits each skill's text into three-token shingles, then uses MinHash and Jaccard similarity to link skills that are similar enough. Every skill in a family gets a family ID, and that ID is passed to Churn. Churn will then order each family by first commit date, compare each skill with the most similar earlier one, and count the tokens added and removed. Figure~\ref{fig:size-churn} shows this hand-off.
 Appendix~\ref{app:metric-detail} gives the module detail.
 
 
@@ -77,6 +77,8 @@ PF-04 & The lineage linker shall reach a precision of at least 0.90 ($-$0.05 tol
 
 Appendix~\ref{app:requirements} lists the remaining system requirements (Table~\ref{tab:proposal-specs}).
 Appendix~\ref{app:requirements} gives the readability and metric module requirements (Tables~\ref{tab:readability-reqs} and~\ref{tab:age-clone-reqs}) and the context for RD-2 (Figure~\ref{fig:critical-rd2}).
+
+Appendix~\ref{app:interfaces} gives the top-level functional decomposition of the pipeline (Figure~\ref{fig:pipeline-decomposition}), key design decisions and rejected alternatives (Table~\ref{tab:design-decisions}), pipeline interfaces (Table~\ref{tab:interfaces}), and readability module interfaces (Table~\ref{tab:readability-interfaces}); Appendix~\ref{app:requirements} gives the requirements hierarchy (Figure~\ref{fig:requirements-hierarchy}), relationships of critical requirement RD-6 (Figure~\ref{fig:critical-rd6}), published evidence for key targets (Table~\ref{tab:evidence}), and further requirements (Table~\ref{tab:readability-reqs-more}); Appendix~\ref{app:readability-pilot} gives the readability pilot (Figure~\ref{fig:readability-pilot}); and Appendix~\ref{app:metric-detail} gives the functional decomposition of the Age and Clone Coverage modules (Figures~\ref{fig:age-function} and~\ref{fig:cc-function}) and the functional and logical decomposition of readability (Figures~\ref{fig:readability-functional} and~\ref{fig:readability-logical}).
 
 \CourseSubsection{Risks and safety hazards}
 The pipeline has no physical hazard. Three risks remain, each limited by a requirement.
