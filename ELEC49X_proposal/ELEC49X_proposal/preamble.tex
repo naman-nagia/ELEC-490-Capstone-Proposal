@@ -8,6 +8,7 @@
 \usepackage{enumitem,fancyhdr,lastpage,titlesec,setspace}
 \usepackage{acronym}
 \usepackage{graphicx,caption,needspace,amsmath,amssymb,etoolbox}
+\usepackage{placeins}
 \usepackage[
   backend=biber,
   style=ieee,
@@ -57,7 +58,7 @@
 
 
 \newcommand{\CourseSection}[1]{\section{#1}}
-\newcommand{\CourseSubsection}[1]{\subsection{#1}}
+\newcommand{\CourseSubsection}[1]{\Needspace{5\baselineskip}\subsection{#1}}
 \newcommand{\UnnumberedSection}[1]{%
   \section*{#1}\phantomsection\addcontentsline{toc}{section}{#1}}
 \newcommand{\TemplateField}[1]{\textcolor{QueensBurgundy}{\textbf{[#1]}}}

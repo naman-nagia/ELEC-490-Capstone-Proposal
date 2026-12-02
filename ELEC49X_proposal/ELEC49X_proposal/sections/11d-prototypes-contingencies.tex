@@ -1,0 +1,97 @@
+\FloatBarrier
+\clearpage
+\CourseSection{Prototypes and Contingencies}\label{app:prototypes}
+
+\begin{singlespace}
+\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{@{}L{0.07\linewidth} L{\dimexpr0.47\linewidth-6\tabcolsep\relax} L{0.25\linewidth} L{0.21\linewidth}@{}}
+\caption{Prototypes, with success criteria and traceability.}\label{tab:prototypes}\\
+\rowcolor{MidGray}
+\TableHeader{ID} & \TableHeader{Purpose, scope, and development} & \TableHeader{Success criteria} & \TableHeader{Tests; milestones}\\
+\midrule
+\endfirsthead
+\rowcolor{MidGray}
+\TableHeader{ID} & \TableHeader{Purpose, scope, and development} & \TableHeader{Success criteria} & \TableHeader{Tests; milestones}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+P1 & Show that the data loads and filters correctly. Covers F1 and F2 on the 13,000-skill sample, starting from the pilot filters. & IF-01, IF-02, SYS-2 & T06; M2\\
+\addlinespace[3pt]
+P2 & Show that each metric calculates correctly alone. Covers F3.1 to F3.5, on fixtures and then the sample, one module at a time. & SYS-1, PF-04, and each metric's requirements & T01 to T05; M1, M3\\
+\addlinespace[3pt]
+P3 & Show that the modules work together and scale. Covers F4 and F5, first on the sample and then on the full dataset in batches. & IF-03, PF-01 to PF-03, SYS-3, SYS-5, SYS-6 & T06 to T10; M4, M5, M6, M12\\
+\end{longtable}
+\end{singlespace}
+
+\begin{singlespace}
+\setlength{\LTcapwidth}{\linewidth}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{longtable}{@{}L{0.05\linewidth} L{\dimexpr0.27\linewidth-2\tabcolsep\relax} L{\dimexpr0.52\linewidth-2\tabcolsep\relax} L{\dimexpr0.16\linewidth-2\tabcolsep\relax}@{}}
+\caption{Contingencies and affected milestones.}\label{tab:contingencies}\\
+\rowcolor{MidGray}
+\TableHeader{ID} & \TableHeader{Risk and trigger} & \TableHeader{Response and effect on the plan} & \TableHeader{Affected milestones}\\
+\midrule
+\endfirsthead
+\rowcolor{MidGray}
+\TableHeader{ID} & \TableHeader{Risk and trigger} & \TableHeader{Response and effect on the plan} & \TableHeader{Affected milestones}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+R1 & \textbf{Incomplete data or repository history:} fields or revisions required for a calculation cannot be obtained.
+& Document missingness and restrict the affected analysis to eligible records. If insufficient evidence remains, report the measurement as unavailable and assess the effect on requirements and conclusions.
+& M2, M3, M6\\
+\addlinespace[3pt]
+
+R2 & \textbf{Unsupported metric interpretation:} a metric fails its specified validation criteria.
+& Review preprocessing, assumptions, and the measurement method, then repeat validation. If it remains unsupported, report its limitations and exclude interpretations that the evidence does not justify.
+& M3, M6, M10, M12\\
+\addlinespace[3pt]
+
+R3 & \textbf{Processing limits:} measured runtime or memory exceeds the specified acceptance limit (PF-01, PF-02).
+& Adjust batch sizes or data access and repeat performance tests. If full-dataset processing remains infeasible, propose documented sampling and explicitly review its effect on coverage and performance requirements.
+& M5, M6, M12\\
+\addlinespace[3pt]
+
+R4 & \textbf{Schedule pressure:} unresolved defects or analysis delays threaten required validation or delivery.
+& Reassign work and defer optional investigations to protect core analysis and validation. Forgo MSR submission if necessary and continue toward capstone deadlines.
+& M6, M7, M8, M9, M11, M12\\
+\addlinespace[3pt]
+
+R5 & \textbf{Cost:} storage or compute may exceed team hardware, which would break the \$0 budget. Trigger: PF-01 or PF-02 is missed after R3.
+& Request access to Queen's computing resources, as our supervisor suggested, before considering any paid service. Budget stays at \$0 unless the team and supervisor agree otherwise.
+& M5, M6\\
+\addlinespace[3pt]
+
+R6 & \textbf{Programmatic:} the dataset release, GitHub access, or challenge rules may change outside our control. Trigger: a new release, or clones fail for token churn.
+& Keep a local copy of the July 2026 snapshot and record its version. Report token churn on the histories that can be retrieved, and review any rule change at M7.
+& M2, M3, M7\\
+
+\end{longtable}
+\end{singlespace}
+
+\begin{singlespace}
+\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{@{}L{0.16\linewidth} L{\dimexpr0.84\linewidth-2\tabcolsep\relax}@{}}
+\caption{Computing resources.}\label{tab:computing-resources}\\
+\rowcolor{MidGray}
+\TableHeader{Resource} & \TableHeader{Plan}\\
+\midrule
+\endfirsthead
+\rowcolor{MidGray}
+\TableHeader{Resource} & \TableHeader{Plan}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Storage & 44 GB dataset plus outputs, on local storage\\
+\addlinespace[3pt]
+Memory & 16 GB peak (PF-02), measured in T08\\
+\addlinespace[3pt]
+Machine & One team workstation, specification recorded with T08\\
+\addlinespace[3pt]
+Fallback & Queen's computing resources (R5)\\
+\end{longtable}
+\end{singlespace}

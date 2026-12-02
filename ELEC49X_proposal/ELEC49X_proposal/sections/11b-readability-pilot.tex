@@ -1,3 +1,4 @@
+\FloatBarrier
 \clearpage
 \CourseSection{Functional Description Detail}\label{app:interfaces}
 
@@ -55,7 +56,7 @@ I2 & F1 to F2 & Record batches of the \texttt{artifacts}, \texttt{artifact\_sibl
 I3 & F2 to F3 & One Parquet row per distinct skill, keyed by \texttt{file\_sha}, with its front matter, prose, code, and status; bundle files keyed by repository and path & IF-02, SYS-2\\
 I4 & F3 to F4 & One Parquet table per metric, keyed by \texttt{file\_sha} & IF-02\\
 I5 & F4 to F5 & Metrics file with one row per distinct skill, in Parquet and CSV & IF-03\\
-I6 & E2 to F3.2 & Git history of the cloned churn-validation repositories & SYS-1\\
+I6 & E2 to F3.2 & Git history of the cloned repositories used for token churn & SYS-1\\
 I7 & F5 to reader & Statistics tables and vector figures & SYS-3\\
 \end{longtable}
 \end{singlespace}
@@ -88,10 +89,148 @@ R11 & F3.5.6 to F3.5.7 & Median linear code score per skill\\
 \end{longtable}
 \end{singlespace}
 
+\FloatBarrier
 \clearpage
 \CourseSection{Requirements and Test Detail}\label{app:requirements}
 
 Figure~\ref{fig:requirements-hierarchy} traces the critical branches from stakeholder needs to tests, and Figure~\ref{fig:critical-rd6} gives the context for RD-6. Table~\ref{tab:evidence} gives the published evidence for key targets and how our conditions differ.
+
+\begin{singlespace}
+\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{@{}L{0.07\linewidth} L{0.16\linewidth} L{\dimexpr0.52\linewidth-6\tabcolsep\relax} L{0.25\linewidth}@{}}
+\caption{Stakeholder needs and associated requirements.}\label{tab:needs}\\
+\rowcolor{MidGray}
+\TableHeader{ID} & \TableHeader{Stakeholder} & \TableHeader{Need} & \TableHeader{Requirements}\\
+\midrule
+\endfirsthead
+\rowcolor{MidGray}
+\TableHeader{ID} & \TableHeader{Stakeholder} & \TableHeader{Need} & \TableHeader{Requirements}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+SN-1 & Supervisor & A researcher should be able to tell which established metrics have meaningful equivalents for skills. & SYS-1, IF-03, PF-04\\
+\addlinespace[3pt]
+SN-2 & Researchers & A researcher should be able to compare skill metric distributions with source code. & SYS-3\\
+\addlinespace[3pt]
+SN-3 & Reviewers & A reviewer should be able to reproduce every reported value. & SYS-5, IF-01, IF-02, PF-01 to PF-03\\
+\addlinespace[3pt]
+SN-4 & Skill authors & A reader should be able to see each metric's limits before relying on it. & SYS-2\\
+\addlinespace[3pt]
+SN-5 & Project team & The team should be able to analyze untrusted repository content safely. & SYS-6\\
+\end{longtable}
+\end{singlespace}
+
+\begin{singlespace}
+\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{@{}L{0.08\linewidth} L{\dimexpr0.58\linewidth-8\tabcolsep\relax} L{0.16\linewidth} L{0.07\linewidth} L{0.11\linewidth}@{}}
+\caption{System requirements, with type, rank, parent need, and test.}\label{tab:proposal-specs}\\
+\rowcolor{MidGray}
+\TableHeader{ID} & \TableHeader{Requirement} & \TableHeader{Type; rank} & \TableHeader{Need} & \TableHeader{Test}\\
+\midrule
+\endfirsthead
+\rowcolor{MidGray}
+\TableHeader{ID} & \TableHeader{Requirement} & \TableHeader{Type; rank} & \TableHeader{Need} & \TableHeader{Test}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+SYS-3 & For each metric compared with source code, the pipeline shall report a summary table (median, interquartile range, and Cliff's $\delta$ with a 95\% confidence interval). & Functional; major & SN-2 & T09\\
+\addlinespace[3pt]
+IF-03 & The output stage shall write one row per distinct skill to the metrics file, with 0 duplicates (I5). & Interface; major & SN-1 & T06\\
+\addlinespace[3pt]
+PF-01 & The pipeline shall complete a full-dataset run within 24~h (+12~h tolerance). & Performance; major & SN-3 & T08\\
+\addlinespace[3pt]
+PF-02 & The pipeline shall keep peak memory within 16~GB (+4~GB tolerance). & Performance; major & SN-3 & T08\\
+\end{longtable}
+\end{singlespace}
+
+\begin{singlespace}
+\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{@{}L{0.09\linewidth} L{\dimexpr0.53\linewidth-8\tabcolsep\relax} L{0.14\linewidth} L{0.09\linewidth} L{0.15\linewidth}@{}}
+\caption{Main readability requirements (F3.5). Table~\ref{tab:readability-reqs-more} lists the rest.}\label{tab:readability-reqs}\\
+\rowcolor{MidGray}
+\TableHeader{ID} & \TableHeader{Requirement} & \TableHeader{Type; rank} & \TableHeader{Parent} & \TableHeader{Test}\\
+\midrule
+\endfirsthead
+\rowcolor{MidGray}
+\TableHeader{ID} & \TableHeader{Requirement} & \TableHeader{Type; rank} & \TableHeader{Parent} & \TableHeader{Test}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+RD-1 & The module shall score each part of an eligible English skill with its assigned instrument. & Functional; critical & SYS-1 & T05.2, T05.4\\
+\addlinespace[3pt]
+RD-2 & When prose contains a heading, list item, or table row, the normalizer shall output it as its own sentence. & Functional; critical & SYS-1 & T05.1\\
+\addlinespace[3pt]
+RD-4 & The module shall not assign a prose grade to a skill labelled non-English. & Fault; critical & SYS-2 & T05.6\\
+\addlinespace[3pt]
+RD-6 & The module shall not label a grade as a quality score. & Fault; critical & SYS-2 & T05.6\\
+\addlinespace[3pt]
+RD-10 & The module shall export the 40 extreme-graded English skills (20 highest, 20 lowest) for hand review. & Validation; major & RD-6 & T05.5\\
+\addlinespace[3pt]
+RD-S1 & The module may count vague terms per 100 words~\cite{femmer2017smells}. & Functional; stretch & SN-4 & ---\\
+\end{longtable}
+\end{singlespace}
+
+\begin{singlespace}
+\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{@{}L{0.10\linewidth} L{\dimexpr0.4700000\linewidth-6.0000000\tabcolsep\relax} L{0.22\linewidth} L{0.21\linewidth}@{}}
+\caption{Metric module requirements (parent SYS-1).}\label{tab:age-clone-reqs}\\
+\rowcolor{MidGray}
+\TableHeader{ID} & \TableHeader{Requirement} & \TableHeader{Target} & \TableHeader{Tolerance} \\
+\midrule
+\endfirsthead
+\rowcolor{MidGray}
+\TableHeader{ID} & \TableHeader{Requirement} & \TableHeader{Target} & \TableHeader{Tolerance} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+AGE-01 & The Age module shall calculate repository-level age in days from \texttt{first\_commit\_at} to a fixed collection date. & Correct age for every valid record & 0 calculation errors \\
+\addlinespace[3pt]
+AGE-02 & The Age module shall flag missing, invalid, or future-dated timestamps without assigning a numerical age. & 100\% of invalid records flagged & 0 incorrect ages \\
+\addlinespace[3pt]
+CL-01 & The Clone Coverage module shall identify exact clone groups from matching \texttt{file\_sha} values and count all occurrences in each group. & Correct exact groups and coverage & 0 errors on reference examples \\
+\addlinespace[3pt]
+CL-02 & The Clone Coverage module shall form connected clone groups and report exact and expanded coverage separately, with excluded-record counts. & Both percentages and exclusion counts produced & 0 errors on reference examples \\
+\addlinespace[3pt]
+SZ-01 & For every included skill, the Size module shall report the token count of its description, body, and bundle. & 3 counts per skill & 0 missing$^{*}$ \\
+\addlinespace[3pt]
+SZ-02 & For every included skill with \textit{composition\_truncated} = 1, the Size module shall flag its bundle count as unreliable. & 100\% of truncated skills flagged & 0 unflagged \\
+\addlinespace[3pt]
+SZ-03 & For every included skill, the Size module shall report the non-blank line count and word count of its body. & 2 counts per skill & 0 missing$^{*}$ \\
+\addlinespace[3pt]
+SZ-04 & For every bundled script with stored content, the Size module shall report its non-blank line count and token count. & 2 counts per script & 0 missing$^{*}$ \\
+\addlinespace[3pt]
+CH-01 & For every included skill with \textit{history\_fetched} = 1, the Churn module shall report its edits, edits per month, active span, and dormancy. & 4 values per skill & 0 missing$^{*}$ \\
+\addlinespace[3pt]
+CH-02 & For every included skill with \textit{history\_fetched} = 1, the Churn module shall flag whether its first or last commit was AI co-authored or made by a bot. & 1 flag per skill & 0 missing$^{*}$ \\
+\addlinespace[3pt]
+CH-03 & For every sampled skill whose repository can be cloned, the Churn module shall report the tokens added and removed between each pair of consecutive versions. & Every cloned sampled skill & 0 missing$^{*}$ \\
+\addlinespace[3pt]
+CH-04 & For every near-clone family, the Churn module shall link each member after the earliest to its most similar earlier member, leaving the link undirected when the dates cannot tell which came first. & 1 link per member after the earliest & 0 missing$^{*}$ \\
+\addlinespace[3pt]
+IF-04 & The Clone Coverage module shall pass a \textit{family\_id} for every included skill in a near-clone family, keyed by \textit{file\_sha}. & 1 ID per member & 0 missing$^{*}$ \\
+\addlinespace[3pt]
+IF-05 & The lineage file shall hold one row per link with \textit{parent\_sha}, \textit{child\_sha}, \textit{similarity}, \textit{tokens\_added}, \textit{tokens\_removed}, and \textit{direction\_basis}. & 6 fields per link & 0 missing$^{*}$ \\
+\addlinespace[3pt]
+PF-07 & Token, line, and word counts on the 20 skills chosen for T01 shall match a standalone reference script. & Exact match & 0 differences \\
+\addlinespace[3pt]
+PF-08 & Tokens added and removed on the version and copy pairs chosen for T02 shall match git's word diff of the same pairs. & Within 2 tokens per pair & 0 pairs outside \\
+\end{longtable}
+\vspace{-6pt}
+\noindent{\small $^{*}$Depending on how clean the data is, a few outlier records may lack the usual fields. These are flagged and reported rather than counted as missing.}
+\end{singlespace}
+
+Figure~\ref{fig:critical-rd2} gives the context for RD-2. RD-10 follows the closest prior study, which inspected files from each score band to learn what the scores capture~\cite{chatlatanagulchai2026agent}; reading the 40 skills takes about 75 minutes (Table~\ref{tab:evidence}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/critical-rd2.pdf}
+\caption{Relationships of critical requirement RD-2.}
+\label{fig:critical-rd2}
+\end{figure}
 
 \begin{singlespace}
 \setlength{\LTcapwidth}{\linewidth}
@@ -208,6 +347,121 @@ T05.4 & RD-1.4; M3 & Compare scores with hand calculations from the published eq
 \end{longtable}
 \end{singlespace}
 
+\begin{singlespace}
+\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{@{}L{0.12\linewidth} L{\dimexpr0.20\linewidth-2\tabcolsep\relax} L{\dimexpr0.68\linewidth-2\tabcolsep\relax}@{}}
+\caption{Planned metric verification and validation.}\label{tab:testing-plan}\\
+\rowcolor{MidGray}
+\TableHeader{Test ID} & \TableHeader{Metric} & \TableHeader{Planned verification}\\
+\midrule
+\endfirsthead
+\rowcolor{MidGray}
+\TableHeader{Test ID} & \TableHeader{Metric} & \TableHeader{Planned verification}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+T01 & Size
+& Compare counts for 20 skills chosen from the sample, covering code blocks, binary bundle files, and truncated bundles, with a standalone reference script (SZ-01 to SZ-04, IF-02, PF-07).\\
+\addlinespace[3pt]
+
+T02 & Churn
+& Compare activity values, token changes, and family links for 20 chosen skills, covering commit history, cloned versions, and one near-clone family, with hand-calculated values and git's word diff (CH-01 to CH-04, IF-04, IF-05, PF-08).\\
+\addlinespace[3pt]
+
+T03 & Age
+& Compare calculated ages with expected values from known timestamps and a fixed reference date.\\
+\addlinespace[3pt]
+
+T04 & Clone coverage
+& Test CL-01 and CL-02 using sample skills with exact and near-clones. The test passes if matching hashes are grouped correctly, skills at or above the selected Jaccard threshold (80\% initially) are identified as near-clones, and the calculated clone coverage matches the expected results.\\
+\addlinespace[3pt]
+
+T05 & Readability
+& Compare implemented scores with reference calculations; separately assess whether the scores support the intended readability interpretation (Table~\ref{tab:readability-tests}, Appendix~\ref{app:requirements}).\\
+
+\end{longtable}
+\end{singlespace}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/test-setup.pdf}
+\caption{Test setup: inputs of increasing scale pass through the pipeline under test, and each output type is judged by the listed reference.}
+\label{fig:test-setup}
+\end{figure}
+
+\begin{singlespace}
+\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{@{}L{0.20\linewidth} L{\dimexpr0.38\linewidth-2\tabcolsep\relax} L{\dimexpr0.42\linewidth-2\tabcolsep\relax}@{}}
+\caption{Planned pipeline verification.}\label{tab:pipeline-verification}\\
+\rowcolor{MidGray}
+\TableHeader{Test ID} & \TableHeader{Procedure} & \TableHeader{Proposed acceptance criterion}\\
+\midrule
+\endfirsthead
+\rowcolor{MidGray}
+\TableHeader{Test ID} & \TableHeader{Procedure} & \TableHeader{Proposed acceptance criterion}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+T06\newline Data handling and integration
+& Process controlled records, including missing fields and duplicate content, through preprocessing and the integrated pipeline.
+& Every input record has the expected retained, excluded, or flagged outcome; retained identifiers and metric values remain consistent through output generation.\\
+\addlinespace[3pt]
+
+T07\newline Reproducibility
+& Repeat analysis using the same dataset snapshot, configuration, and software versions. Compare metric tables and values used in plots.
+& No differences in deterministic metric values after matching records by identifier; any permitted numerical tolerance is explicitly defined in the corresponding requirement.\\
+\addlinespace[3pt]
+
+T08\newline Performance
+& Measure elapsed runtime and peak memory for the full-dataset workload on the workstation recorded with the run.
+& Runtime and peak memory satisfy the stated acceptance limits for that workload and environment.\\
+\addlinespace[3pt]
+
+T09\newline Comparison report
+& Inspect the generated comparison tables for every metric compared with source code (SYS-3).
+& Each comparison reports the median, interquartile range, and Cliff's $\delta$ with a 95\% confidence interval.\\
+\addlinespace[3pt]
+
+T10\newline Containment
+& Run the pipeline on a fixture whose bundled script writes a marker file, and scan the replication package for text matching the fixtures (SYS-5, SYS-6).
+& The marker file is never created, and the package contains no fixture text.\\
+
+\end{longtable}
+\end{singlespace}
+
+\CourseSubsection{Readability Test Plan}\label{app:readability-test-plan}
+
+Table~\ref{tab:readability-tests} details the critical tests of T05, which belong to the metric prototype (P2) and repeat on the integrated pipeline (P3). Table~\ref{tab:readability-tests-more} lists T05.1 to T05.4.
+
+\begin{singlespace}
+\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{@{}L{0.09\linewidth} L{\dimexpr0.15\linewidth-2\tabcolsep\relax} L{\dimexpr0.40\linewidth-2\tabcolsep\relax} L{\dimexpr0.36\linewidth-2\tabcolsep\relax}@{}}
+\caption{Critical readability tests, with requirements and milestones.}\label{tab:readability-tests}\\
+\rowcolor{MidGray}
+\TableHeader{Test} & \TableHeader{Traces to} & \TableHeader{Procedure and data} & \TableHeader{Pass criterion}\\
+\midrule
+\endfirsthead
+\rowcolor{MidGray}
+\TableHeader{Test} & \TableHeader{Traces to} & \TableHeader{Procedure and data} & \TableHeader{Pass criterion}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+T05.5 & RD-10; M6 & Validation. A team member reads the 40 exported skills and records whether each grade fits the text. & All 40 are reviewed and recorded. If fewer than 30 fit, we state that the grade does not separate difficulty for skills.\\
+\addlinespace[3pt]
+T05.6 & RD-4, RD-5, RD-6, RD-7; M3, M4 & Fault injection with non-English text, under 30 words, empty body, malformed YAML, and an unclosed code fence. & Each case gets the expected status and null grade; no crash; one row per \texttt{file\_sha}; no grade is labelled a quality score.\\
+\end{longtable}
+\end{singlespace}
+
+\CourseSubsection{Evaluation and Acceptance}\label{app:evaluation-acceptance}
+
+Test records will identify the dataset or controlled inputs, configuration, expected and actual results, and pass/fail outcome. Failed checks will be investigated and affected tests repeated after corrections. Measurements that fail validation will not support interpretations beyond the evidence available; inconclusive research findings alone do not constitute a test failure.
+
+\FloatBarrier
 \clearpage
 \CourseSection{Readability Pilot and Supporting Detail}\label{app:readability-pilot}
 

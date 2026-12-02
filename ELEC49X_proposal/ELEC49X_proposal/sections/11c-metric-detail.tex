@@ -1,0 +1,132 @@
+\FloatBarrier
+\clearpage
+\CourseSection{Metric Module and Method Detail}\label{app:metric-detail}
+
+\needspace{5\baselineskip}
+\noindent\textbf{Size and Churn Calculation Modules.}
+
+Figure~\ref{fig:size-churn} shows the Size and Churn modules in one diagram to save space, since both start from the same pre-processing step.
+The tables on the left list every field the two modules read, all keyed by \textit{file\_sha} except bundle files, which join to their skill on \textit{repo\_full\_name} and \textit{path}.
+Clone Coverage is faded because Churn reuses its near-clone families instead of building its own.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/size-churn-function}
+\caption{Size and Churn modules, showing the fields read from GitSkills, the shared pre-processing, and the outputs of each calculation.}
+\label{fig:size-churn}
+\end{figure}
+
+\CourseSubsection{Size}\label{app:metric-size}
+
+\noindent\textbf{Size Calculation Module.}
+
+The Size module counts the tokens in each of a skill's three tiers: the description, the body (prose and code), and the bundle, which only counts the text files whose content GitSkills stored.
+Skills with \textit{composition\_truncated} = 1 are flagged, since their bundle listing is incomplete.
+Lines and words are also counted for the body, along with lines and tokens for each bundled script, so skills can be compared directly with ordinary code.
+The output is one row of size columns per \textit{file\_sha}, plus a separate file for the bundled scripts.
+
+\medskip
+
+\noindent\textbf{Size.}
+Size is classically measured in lines~\cite[ch.~8]{fenton2014metrics}, and the closest prior work counted words in context files~\cite{chatlatanagulchai2026agent}, but neither captures what an agent pays for.
+A skill mixes plain-language instructions with code blocks, and a line of prose and a line of code carry very different amounts of information; in our pilot, about 12\% of a typical skill's body was code.
+Instead, we measure size in tokens, the units an agent actually reads text in and the units its context window is limited by, counted with Anthropic's tokenizer.
+We split that count across the three parts of a skill, since an agent loads each at a different time: the \textit{description}, read for every installed skill to decide which one to use; the \textit{body}, loaded only once a skill is chosen; and the \textit{bundle}, the scripts and reference files stored next to the skill, which the body points to when it needs them.
+Measuring each part separately shows not just how big a skill is, but where that size costs the agent.
+Lines and words are still recorded alongside tokens, so skills can be compared directly with the code bundled next to them.\par
+
+\CourseSubsection{Churn}\label{app:metric-churn}
+
+\noindent\textbf{Churn Calculation Module.}
+
+The Churn module splits into three calculations.
+\textit{Activity churn} uses the commit fields of every skill with history (\textit{history\_fetched} = 1) to find how many times it was edited (\textit{commit\_count} minus 1), its edits per month, how long it was actively edited, and how long it has sat untouched up to the snapshot date (\textit{finished\_at} in \textit{mining\_runs}).
+It also flags first or last commits that were AI co-authored or made by a bot, and whether the author changed between them.
+\textit{Token churn} follows a sample of edited skills, stratified by \textit{location\_class}, through their cloned histories, renames included, and counts the tokens added and removed between each pair of consecutive versions.
+\textit{Cross-copy churn} orders each near-clone family by \textit{first\_commit\_at}, or by the repository's \textit{created\_at} when a skill has no history, then compares each skill with its most similar earlier member and counts the tokens added and removed.
+Activity and token churn go into the churn columns, while each link from a parent to its child goes into a separate lineage file, along with its similarity, its token counts, and which date was used to decide its direction.
+
+\medskip
+
+\noindent\textbf{Churn.}
+Classically, churn is the number of lines added plus lines removed between commits, and relative churn has been shown to predict defect density~\cite{nagappan2005churn}.
+Since lines don't fit skills well, churn needs adapting too, and the data adds a second complication: GitSkills records how often and when a skill was committed, but not what changed, and about two-thirds of skills in our pilot were never edited after being added.
+What skills tend to do instead is get copied and then modified for a new project, so we split churn into three types.
+\textit{Activity churn} uses the recorded commit counts and dates to measure how often, and for how long, a skill is maintained.
+\textit{Cross-copy churn} takes the near-clone families found by Clone Coverage (MinHash), links each skill to the most similar member that appeared before it, and counts the tokens added and removed along the way. Which copy came first is decided by the first commit date, or by the repository's creation date when a skill has no history, and a sample of the links is checked by hand (PF-04). This is where we expect the most useful results, since it captures how popular templates get adapted for uses like design or security. A copy creates an implicit dependency rather than a declared one: nothing records the link, and the child receives no later changes from its parent, the situation clone genealogies describe~\cite{kim2005genealogies}. We therefore report links as lineage and do not claim that a child relies on its parent at run time.
+\textit{Token churn} is classical churn counted in tokens instead of lines, computed from the full git history of a sample of edited skills, and confirms that the other two measures reflect real change.\par
+
+\CourseSubsection{Age}\label{app:metric-age}
+
+\noindent\textbf{Age Calculation Module.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/age-function.pdf}
+\caption{Functional decomposition of the Age calculation module.}
+\label{fig:age-function}
+\end{figure}
+
+The age module calculates how long the SKILL.md file has been inside the repository. It uses the \texttt{first\_commit\_at} timestamp and a fixed dataset collection date to calculate the age of the skill. The purpose of the fixed dataset collection date is to assure consistency across the dataset. The module will output the calculated age value (displayed in days). This value will be passed to the output stage for analysis and potential visualization. Records with missing or invalid values in the \texttt{first\_commit\_at} field will not be imputed but will be flagged instead. The use of the first commit date has been selected to determine age over the latest commit date because we measure how long the skill has existed rather than how long since its final edit.
+
+\medskip
+
+\noindent\textbf{Age.}
+Age measures how long a skill has existed within its repository, following work that uses module age and change history to predict faults~\cite{graves2000predicting}. The GitSkills \texttt{artifacts} table provides the \texttt{first\_commit\_at} and \texttt{last\_commit\_at} timestamps, of which \texttt{first\_commit\_at} will be used to calculate age. For each eligible skill, we will subtract its first recorded commit date from a fixed dataset collection date and express the elapsed time in days. Using the same collection date for every skill ensures that the results are reproducible across repeated runs.
+
+The first commit is preferred over the last commit because the project measures how long a skill has existed, not how long it was actively maintained. For example, a skill that has never been edited after its introduction would still have a meaningful age. Since skills may be copied between repositories, the first recorded commit represents the skill's observed introduction to its current repository rather than necessarily the original creation date of its instructions. Records with missing, invalid, or future-dated timestamps will be flagged rather than assigned an estimated age. The calculation will first be checked against manually calculated examples on the 13,000-skill sample, then applied to eligible records in the full dataset.\par
+
+\CourseSubsection{Clone Coverage}\label{app:metric-clone}
+
+\noindent\textbf{Clone Coverage Calculation Module.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/cc-function.pdf}
+\caption{Functional decomposition of the Clone Coverage calculation module.}
+\label{fig:cc-function}
+\end{figure}
+
+The Clone Coverage module measures how frequently identical or substantially similar AI agent skills appear within the GitSkills dataset, following the process shown in Figure~\ref{fig:cc-function}. Exact clones are identified by grouping skill occurrences with matching \texttt{file\_sha} values. Groups containing multiple occurrences are classified as exact clone groups, and exact clone coverage is calculated as the percentage of eligible skill occurrences belonging to these groups, including the first occurrence.
+
+Near-clones will be identified using the actual skill text stored in the \texttt{content} field, regardless of repository or filename. The \texttt{dedup\_primary} field will be used to select representatives of exact-content groups, while \texttt{content\_fetched} and \texttt{content\_sha\_ok} will verify text availability and integrity. Skill text will be divided into overlapping three-token sequences (shingles), and MinHash signatures with locality-sensitive hashing (LSH) will identify potentially similar pairs. These pairs will then be evaluated using Jaccard similarity, calculated as the number of shared shingles divided by the total number of unique shingles across both skills.
+
+Pairs with different file hashes and Jaccard similarity exceeding a selected threshold will be classified as near-clones. Rather than choosing a fixed threshold beforehand, several thresholds will be evaluated against manually reviewed skill pairs to determine which best distinguishes near-clones from unrelated skills. Qualifying relationships will be combined into connected clone groups, allowing multiple related skills to be grouped together even when not every pair exceeds the threshold. These groups will be mapped back to the original skill occurrences, and expanded clone coverage will be calculated as the percentage of eligible occurrences belonging to groups containing multiple skills. Exact and expanded clone coverage will be reported separately, with missing or invalid data handled separately.
+
+\medskip
+
+\noindent\textbf{Clone Coverage.}
+
+Clone coverage measures the proportion of skill occurrences belonging to groups with identical or substantially similar content, adapting the code clone literature~\cite{roy2009comparison,kamiya2002ccfinder}. We report it at file level rather than line or token level because skills spread by copying whole folders, because \texttt{file\_sha} makes file-level duplication exact and reproducible, and because a file-level map has already described duplication across GitHub~\cite{lopes2017dejavu}. Line-level coverage would also split a skill's instructions into fragments that an agent never loads alone. Near-clones, measured on token shingles~\cite{broder1997resemblance}, capture the partial overlap that file hashes miss. Exact clones will be identified in the GitSkills \texttt{artifacts} table by grouping occurrences with matching \texttt{file\_sha} values. Any hash group containing more than one occurrence will be classified as an exact clone group. Exact clone coverage will be calculated as the number of occurrences in these groups divided by the total number of eligible occurrences, multiplied by 100. Every occurrence in a duplicated group is counted, including the first one. The \texttt{repo\_full\_name} and \texttt{path} fields identify where occurrences appear, but will not be used to determine text similarity.
+
+Near-clones will also be detected using the actual skill text in \texttt{content}. The \texttt{dedup\_primary} field will help select one representative per exact-content group to avoid repeated comparisons, while \texttt{content\_fetched} and \texttt{content\_sha\_ok} will be checked for text availability and integrity. Each representative's text will be split into overlapping three-token sequences (shingles). MinHash signatures and locality-sensitive hashing (LSH) will retrieve candidate pairs with potentially similar content; their actual Jaccard similarity will then be computed as the number of shared shingles divided by the number of distinct shingles across both skills. Pairs with different file hashes and Jaccard similarity meeting a selected threshold will be linked as near-clones. Rather than fixing the threshold beforehand, several candidate thresholds will be evaluated using manually reviewed skill pairs to determine which best distinguishes substantial text reuse from unrelated skills. This is a text-reuse criterion, not proof that one repository copied from another.
+
+Exact clone groups and qualifying near-clone links will be combined into connected groups. This permits chains of related skills even when not every pair in the group individually meets the selected similarity threshold, so the grouping rule will be reported explicitly. Near-clone relationships will be mapped from representative contents back to all eligible skill occurrences using \texttt{file\_sha}. We will report exact clone coverage and expanded coverage including near-clones separately, with the latter calculated over occurrences for which usable similarity data is available. Missing hashes, unavailable content, and exclusions will be reported so that the coverage percentages can be interpreted correctly. The methods will be prototyped on the 13,000-skill sample before scaling to the full dataset.\par
+
+\CourseSubsection{Readability}\label{app:metric-readability}
+
+\noindent\textbf{Readability Calculation Module.}
+
+Figure~\ref{fig:readability-functional} decomposes readability from ingestion to outputs, and Figure~\ref{fig:readability-logical} allocates each function to a logical element~\cite[Sec.~4.3]{nasa2016handbook}. Pre-processing (F2) supplies the description, prose, and code of each distinct skill, which we score separately so that one part cannot hide another.
+Readability formulas count words per sentence, so F3.5.1 parses the Markdown rather than scoring raw text. It joins hard-wrapped lines, which occur in 37\% of skills in our pilot on the 13,000-skill sample; removes inline code, which formulas misread as short words~\cite{chatlatanagulchai2026agent}; and emits each heading, list item, and table row as one sentence. Scoring raw text would instead raise the median grade from 9.1 to 12.2.
+English prose receives the Flesch--Kincaid grade~\cite{kincaid1975}, which needs only sentence length and syllables per word, so it is repeatable, requires no training data, and expresses difficulty as a school grade. Coleman--Liau~\cite{coleman1975} is the cross-check because it counts letters instead of syllables, which independently checks syllable counting in technical text; the two agreed closely in the pilot (Spearman's $\rho = 0.90$). We rejected Gunning Fog~\cite{gunning1952} and SMOG~\cite{mclaughlin1969smog}, which also rely on syllables and track Flesch--Kincaid closely, and Dale--Chall~\cite{chall1995}, which counts technical terms as unfamiliar. The closest prior work scored agent context files with Flesch Reading Ease and found only a weak link to human judgement ($\rho = 0.19$)~\cite{chatlatanagulchai2026agent}, so we report grades as reading-level estimates, not as measures of quality.
+Code blocks and bundled scripts, read as text and never run, are cut into equal 10-line windows, within the 4-to-11-line snippets behind Posnett's model~\cite{posnett2011simpler}, and scored with its linear output, because its sigmoid output falls below 0.01 for 91\% of pilot skills. Its authors caution against applying it blindly, and it tracked developers weakly on AI-generated Java (Matthews correlation coefficient, MCC, $= -0.036$)~\cite{sergeyuk2024reassessing}, so this score is also an estimate. Prose and code use different scales, so we compare with source code only through the code model, using the scripts bundled with about 11\% of skills. F5 reports medians, interquartile ranges, and the effect size Cliff's $\delta$~\cite{cliff1993dominance}, with distribution plots.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/readability-functional.pdf}
+\caption{Functional decomposition of readability, from ingestion (F1.1) through shared pre-processing (F2) to outputs (O1, O2). Each box performs one transformation; arrows carry only its inputs and outputs. I-labels are pipeline interfaces and R-labels are internal to the module (Appendix~\ref{app:interfaces}).}
+\label{fig:readability-functional}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/readability-logical.pdf}
+\caption{Logical decomposition of readability. Arrows state the action between elements; each box lists the functions of Figure~\ref{fig:readability-functional} allocated to it.}
+\label{fig:readability-logical}
+\end{figure}
+
+\medskip
+
+\noindent\textbf{Readability.}
+Appendix~\ref{app:metric-readability} describes the module, which we prototyped on the 13,000-skill sample: median skill bodies read at grade 9.1, descriptions at grade 12.7, and about 19\% of eligible skills are not in English (Appendix~\ref{app:readability-pilot}). The next iteration replaces the pilot's simple English check with fastText~\cite{joulin2017bag}, followed by the hand review (T05.5).\par

@@ -1,127 +1,26 @@
+\FloatBarrier
+\clearpage
 \CourseSection{Testing and Evaluation}\label{sec:testing}
 
 Verification will check metric calculations against independently established reference results and assess data handling, pipeline integration, reproducibility, and performance. Validation will assess whether the measurements support their intended interpretation and the research questions. Each metric owner will document the test inputs, procedure, expected results, acceptance criteria, and associated requirement and prototype IDs.
 
-Figure~\ref{fig:test-setup} shows the test environment: a pinned Python environment on one team workstation, with inputs growing from controlled fixtures to the sample and then the full snapshot. Stakeholder needs are validated through hand-checked evidence of what each metric means for SN-1 and SN-4 (T02, T04, T05.5), the code comparison for SN-2 (T09), and a repeat run by a second team member for SN-3 (T07).
+Figure~\ref{fig:test-setup} (Appendix~\ref{app:requirements}) shows the test environment: a pinned Python environment on one team workstation, with inputs growing from controlled fixtures to the sample and then the full snapshot. Stakeholder needs are validated through hand-checked evidence of what each metric means for SN-1 and SN-4 (T02, T04, T05.5), the code comparison for SN-2 (T09), and a repeat run by a second team member for SN-3 (T07).
 
 Large samples make almost any difference statistically significant, so a finding counts as supported only when the metric's validation supports that interpretation, the 95\% confidence interval of Cliff's $\delta$ lies outside the negligible band $|\delta| < 0.147$~\cite{romano2006cliff}, and the direction agrees between the sample and the full dataset. Anything else is reported as inconclusive.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/test-setup.pdf}
-\caption{Test setup: inputs of increasing scale pass through the pipeline under test, and each output type is judged by the listed reference.}
-\label{fig:test-setup}
-\end{figure}
-
 \CourseSubsection{Metric Verification and Validation}
 
-\begin{singlespace}
-\setlength{\LTcapwidth}{\linewidth}
-\begin{longtable}{@{}L{0.12\linewidth} L{\dimexpr0.20\linewidth-2\tabcolsep\relax} L{\dimexpr0.68\linewidth-2\tabcolsep\relax}@{}}
-\caption{Planned metric verification and validation}\label{tab:testing-plan}\\
-\rowcolor{MidGray}
-\TableHeader{Test ID} & \TableHeader{Metric} & \TableHeader{Planned verification}\\
-\midrule
-\endfirsthead
-\rowcolor{MidGray}
-\TableHeader{Test ID} & \TableHeader{Metric} & \TableHeader{Planned verification}\\
-\midrule
-\endhead
-\bottomrule
-\endfoot
+Appendix~\ref{app:requirements} gives the planned metric verification and validation (Table~\ref{tab:testing-plan}).
 
-T01 & Size
-& Compare counts for 20 skills chosen from the sample, covering code blocks, binary bundle files, and truncated bundles, with a standalone reference script (SZ-01 to SZ-04, IF-02, PF-07).\\
-\addlinespace[3pt]
-
-T02 & Churn
-& Compare activity values, token changes, and family links for 20 chosen skills, covering commit history, cloned versions, and one near-clone family, with hand-calculated values and git's word diff (CH-01 to CH-04, IF-04, IF-05, PF-08).\\
-\addlinespace[3pt]
-
-T03 & Age
-& Compare calculated ages with expected values from known timestamps and a fixed reference date.\\
-\addlinespace[3pt]
-
-T04 & Clone coverage
-& Test CL-01 and CL-02 using sample skills with exact and near-clones. The test passes if matching hashes are grouped correctly, skills with at least 80\% Jaccard similarity are identified as near-clones (80\% similarity threshold subject to change), and the calculated clone coverage matches the expected results.\\
-\addlinespace[3pt]
-
-T05 & Readability
-& Compare implemented scores with reference calculations; separately assess whether the scores support the intended readability interpretation (Table~\ref{tab:readability-tests}).\\
-
-\end{longtable}
-\end{singlespace}
-
-\CourseSubsection{Readability Test Plan}
-
-Table~\ref{tab:readability-tests} details the critical tests of T05, which belong to the metric prototype (P2) and repeat on the integrated pipeline (P3). Appendix~\ref{app:requirements} lists T05.1 to T05.4.
-
-\begin{singlespace}
-\setlength{\LTcapwidth}{\linewidth}
-\begin{longtable}{@{}L{0.09\linewidth} L{\dimexpr0.15\linewidth-2\tabcolsep\relax} L{\dimexpr0.40\linewidth-2\tabcolsep\relax} L{\dimexpr0.36\linewidth-2\tabcolsep\relax}@{}}
-\caption{Critical readability tests, with requirements and milestones.}\label{tab:readability-tests}\\
-\rowcolor{MidGray}
-\TableHeader{Test} & \TableHeader{Traces to} & \TableHeader{Procedure and data} & \TableHeader{Pass criterion}\\
-\midrule
-\endfirsthead
-\rowcolor{MidGray}
-\TableHeader{Test} & \TableHeader{Traces to} & \TableHeader{Procedure and data} & \TableHeader{Pass criterion}\\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-T05.5 & RD-10; M6 & Validation. A team member reads the 40 exported skills and records whether each grade fits the text. & All 40 are reviewed and recorded. If fewer than 30 fit, we state that the grade does not separate difficulty for skills.\\
-\addlinespace[3pt]
-T05.6 & RD-4, RD-5, RD-6, RD-7; M3, M4 & Fault injection with non-English text, under 30 words, empty body, malformed YAML, and an unclosed code fence. & Each case gets the expected status and null grade; no crash; one row per \texttt{file\_sha}; no grade is labelled a quality score.\\
-\end{longtable}
-\end{singlespace}
+Appendix~\ref{app:readability-test-plan} gives the readability test plan.
 
 \CourseSubsection{Pipeline Verification}
 
-\begin{singlespace}
-\setlength{\LTcapwidth}{\linewidth}
-\begin{longtable}{@{}L{0.20\linewidth} L{\dimexpr0.38\linewidth-2\tabcolsep\relax} L{\dimexpr0.42\linewidth-2\tabcolsep\relax}@{}}
-\caption{Planned pipeline verification}\label{tab:pipeline-verification}\\
-\rowcolor{MidGray}
-\TableHeader{Test ID} & \TableHeader{Procedure} & \TableHeader{Proposed acceptance criterion}\\
-\midrule
-\endfirsthead
-\rowcolor{MidGray}
-\TableHeader{Test ID} & \TableHeader{Procedure} & \TableHeader{Proposed acceptance criterion}\\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-
-T06\newline Data handling and integration
-& Process controlled records, including missing fields and duplicate content, through preprocessing and the integrated pipeline.
-& Every input record has the expected retained, excluded, or flagged outcome; retained identifiers and metric values remain consistent through output generation.\\
-\addlinespace[3pt]
-
-T07\newline Reproducibility
-& Repeat analysis using the same dataset snapshot, configuration, and software versions. Compare metric tables and values used in plots.
-& No differences in deterministic metric values after matching records by identifier; any permitted numerical tolerance is explicitly defined in the corresponding requirement.\\
-\addlinespace[3pt]
-
-T08\newline Performance
-& Measure elapsed runtime and peak memory for the workload and workstation specified in the performance requirements.
-& Runtime and peak memory satisfy the stated acceptance limits for that workload and environment.\\
-\addlinespace[3pt]
-
-T09\newline Comparison report
-& Inspect the generated comparison tables for every metric compared with source code (SYS-3).
-& Each comparison reports the median, interquartile range, and Cliff's $\delta$ with a 95\% confidence interval.\\
-\addlinespace[3pt]
-
-T10\newline Containment
-& Run the pipeline on a fixture whose bundled script writes a marker file, and scan the replication package for text matching the fixtures (SYS-5, SYS-6).
-& The marker file is never created, and the package contains no fixture text.\\
-
-\end{longtable}
-\end{singlespace}
+Appendix~\ref{app:requirements} gives the planned pipeline verification (Table~\ref{tab:pipeline-verification}).
 
 Initial metric verification supports M3, integration testing supports M4, and performance testing supports M5. Output checks support the initial analysis in M6, while interpretation and limitations are reviewed in M10. Applicable tests will be repeated for final validation in M12.
 
-\CourseSubsection{Evaluation and Acceptance}
+Appendix~\ref{app:evaluation-acceptance} gives the evaluation and acceptance procedure.
 
-Test records will identify the dataset or controlled inputs, configuration, expected and actual results, and pass/fail outcome. Failed checks will be investigated and affected tests repeated after corrections. Measurements that fail validation will not support interpretations beyond the evidence available; inconclusive research findings alone do not constitute a test failure.
+Appendix~\ref{app:requirements} lists critical readability tests, with requirements and milestones (Table~\ref{tab:readability-tests}), and further readability tests for prototype P2 (Table~\ref{tab:readability-tests-more}).
+\label{end:s4}
