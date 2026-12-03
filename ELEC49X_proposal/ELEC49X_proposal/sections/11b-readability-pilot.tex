@@ -169,6 +169,8 @@ RD-6 & The module shall not label a grade or indicator as a quality score. & Fau
 \addlinespace[3pt]
 RD-11 & The module shall record, for each distinct skill, whether its front matter parses, its name meets the specification, its description has 1 to 1,024 characters and states when to use the skill, and its body has at most 500 lines~\cite{agentskills2026spec}. & Functional; critical & SYS-1 & T05.7\\
 \addlinespace[3pt]
+RD-12 & The module shall compute the comment density of each code block and bundled script whose language the lexer identifies. & Functional; major & SYS-1 & T05.8\\
+\addlinespace[3pt]
 RD-10 & The module shall export the 40 extreme-graded English skills (20 highest, 20 lowest) for hand review. & Validation; major & RD-6 & T05.5\\
 \addlinespace[3pt]
 RD-S1 & The module may count vague terms per 100 words~\cite{femmer2017smells}. & Functional; stretch & SN-4 & ---\\
@@ -362,6 +364,8 @@ T05.4 & RD-1.4; M3 & Compare scores with hand calculations from the published eq
 \addlinespace[3pt]
 T05.7 & RD-11; M3, M6 & Compare each indicator with hand-checked values on 20 fixtures that break each rule, and audit the when-to-use check on 100 randomly drawn descriptions. & Fixtures match exactly; audit complete and precision reported. Below 0.90 triggers a revision of the check.\\
 \addlinespace[3pt]
+T05.8 & RD-12; M3 & Compare comment and code line counts with hand counts on 20 files from the five most common languages. & Counts agree on at least 19 of 20 files; each disagreement is documented.\\
+\addlinespace[3pt]
 \end{longtable}
 \end{singlespace}
 
@@ -453,7 +457,7 @@ T10\newline Containment
 
 \CourseSubsection{Interpretability Test Plan}\label{app:readability-test-plan}
 
-Table~\ref{tab:readability-tests} details the critical tests of T05, which belong to the metric prototype (P2) and repeat on the integrated pipeline (P3). Table~\ref{tab:readability-tests-more} lists T05.1 to T05.4 and T05.7.
+Table~\ref{tab:readability-tests} details the critical tests of T05, which belong to the metric prototype (P2) and repeat on the integrated pipeline (P3). Table~\ref{tab:readability-tests-more} lists T05.1 to T05.4, T05.7, and T05.8.
 
 \begin{singlespace}
 \setlength{\LTcapwidth}{\linewidth}
