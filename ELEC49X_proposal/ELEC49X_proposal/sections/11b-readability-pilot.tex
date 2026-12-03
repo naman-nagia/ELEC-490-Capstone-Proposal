@@ -201,6 +201,10 @@ CL-01 & The Clone Coverage module shall identify exact clone groups from matchin
 \addlinespace[3pt]
 CL-02 & The Clone Coverage module shall form connected clone groups and report exact and expanded coverage separately, with excluded-record counts. & Both percentages and exclusion counts produced & 0 errors on reference examples \\
 \addlinespace[3pt]
+CL-03 & LSH shall return at least 95\% of the pairs at or above the selected threshold that an exhaustive comparison of the pilot texts finds. & Recall $\geq$ 0.95 & $-$0.02 \\
+\addlinespace[3pt]
+CL-04 & Near-clone pairs at the selected threshold shall be labelled the same skill, edited, on a hand-labelled sample from each score band. & Precision $\geq$ 0.90 & $-$0.05 \\
+\addlinespace[3pt]
 SZ-01 & For every included skill, the Size module shall report the token count of its description, body, and bundle. & 3 counts per skill & 0 missing$^{*}$ \\
 \addlinespace[3pt]
 SZ-02 & For every included skill with \textit{composition\_truncated} = 1, the Size module shall flag its bundle count as unreliable. & 100\% of truncated skills flagged & 0 unflagged \\
