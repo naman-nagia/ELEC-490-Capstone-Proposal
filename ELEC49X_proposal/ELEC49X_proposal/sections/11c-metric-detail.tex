@@ -132,9 +132,13 @@ Exact only & --- & --- & 60.63\\
 \end{tabular}
 \end{table}\par
 
-\CourseSubsection{Readability}\label{app:metric-readability}
+\CourseSubsection{Interpretability}\label{app:metric-readability}
 
-\noindent\textbf{Readability Calculation Module.}
+\noindent\textbf{Interpretability Calculation Module.}
+
+A skill's reader is an agent, which reads it in three stages: it matches the name and description against a task to decide whether to load the skill, reads the body once loaded, and opens bundled files only when the body points to them~\cite{agentskills2026spec}. We therefore treat readability for skills as interpretability, meaning whether an agent can find, choose, and follow a skill. Each indicator is a check the specification or its authoring guidance already states~\cite{agentskills2026spec,anthropic2026skillpractices}: the front matter parses; the name has at most 64 lowercase letters, digits, and hyphens; the description has 1 to 1,024 characters and says when to use the skill; and the body has at most 500 lines. These form the committed set (RD-11) because each comes from a published rule, needs no human rating or language model, and is repeatable. The reading level below is kept as one further indicator of the body and description. Further indicators (RD-S6) and a small test of whether an agent selects the intended skill (RD-S7) remain candidates; the final indicator set and its validation will be reported in the January 6, 2027 progress report. No indicator is reported as a measure of skill quality or agent performance (RD-6).
+
+\noindent\textbf{Reading level.}
 
 Figure~\ref{fig:readability-functional} decomposes readability from ingestion to outputs, and Figure~\ref{fig:readability-logical} allocates each function to a logical element~\cite[Sec.~4.3]{nasa2016handbook}. Pre-processing (F2) supplies the description, prose, and code of each distinct skill, which we score separately so that one part cannot hide another.
 Readability formulas count words per sentence, so F3.5.1 parses the Markdown rather than scoring raw text. It joins hard-wrapped lines, which occur in 37\% of skills in our pilot on the 13,000-skill sample; removes inline code, which formulas misread as short words~\cite{chatlatanagulchai2026agent}; and emits each heading, list item, and table row as one sentence. Scoring raw text would instead raise the median grade from 9.1 to 12.2.
@@ -144,18 +148,18 @@ Code blocks and bundled scripts, read as text and never run, are cut into equal 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/readability-functional.pdf}
-\caption{Functional decomposition of readability, from ingestion (F1.1) through shared pre-processing (F2) to outputs (O1, O2). Each box performs one transformation; arrows carry only its inputs and outputs. I-labels are pipeline interfaces and R-labels are internal to the module (Appendix~\ref{app:interfaces}).}
+\caption{Functional decomposition of the reading-level path of the interpretability module, from ingestion (F1.1) through shared pre-processing (F2) to outputs (O1, O2). Each box performs one transformation; arrows carry only its inputs and outputs. I-labels are pipeline interfaces and R-labels are internal to the module (Appendix~\ref{app:interfaces}).}
 \label{fig:readability-functional}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/readability-logical.pdf}
-\caption{Logical decomposition of readability. Arrows state the action between elements; each box lists the functions of Figure~\ref{fig:readability-functional} allocated to it.}
+\caption{Logical decomposition of the reading-level path. Arrows state the action between elements; each box lists the functions of Figure~\ref{fig:readability-functional} allocated to it.}
 \label{fig:readability-logical}
 \end{figure}
 
 \medskip
 
-\noindent\textbf{Readability.}
-Appendix~\ref{app:metric-readability} describes the module, which we prototyped on the 13,000-skill sample: median skill bodies read at grade 9.1, descriptions at grade 12.7, and about 19\% of eligible skills are not in English (Appendix~\ref{app:readability-pilot}). The next iteration replaces the pilot's simple English check with fastText~\cite{joulin2017bag}, followed by the hand review (T05.5).\par
+\noindent\textbf{Interpretability.}
+Appendix~\ref{app:metric-readability} describes the module, which we prototyped on the 13,000-skill sample: 88\% of files named \texttt{SKILL.md} meet the description-length rule but only 48\% of descriptions say when to use the skill, the indicators took 3.6~ms per skill, and median skill bodies read at grade 9.1, descriptions at grade 12.7, and about 19\% of eligible skills are not in English (Appendix~\ref{app:readability-pilot}). The next iteration replaces the pilot's simple English check with fastText~\cite{joulin2017bag}, followed by the hand review (T05.5).\par
