@@ -33,7 +33,7 @@ DD-2 & Score each skill part separately, using the Flesch--Kincaid grade with Co
 \addlinespace[3pt]
 DD-3 & Score code with the linear output of Posnett's model~\cite{posnett2011simpler}. Driven by SN-2, RD-1.4. & Scalabrino's model tracked developers better on AI-generated Java (MCC $= 0.325$)~\cite{sergeyuk2024reassessing,scalabrino2018comprehensive}, and Buse--Weimer~\cite{buse2010readability} is the older baseline, but both target Java while skills mix many languages. The sigmoid output saturates: 91\% of pilot skills score below 0.01.\\
 \addlinespace[3pt]
-DD-4 & Use the scripts bundled with skills as the readability code baseline. Driven by SN-2, SYS-3. & An external corpus compares different authors and purposes. Cloning all repositories adds a large outside input. Scripts cover only about 11\% of pilot skills, so we report this limit.\\
+DD-4 & Use the scripts bundled with skills as the code baseline. Driven by SN-2, SYS-3. & An external corpus compares different authors and purposes. Cloning all repositories adds a large outside input. Scripts cover only about 11\% of pilot skills, so we report this limit.\\
 \end{longtable}
 \end{singlespace}
 
@@ -64,7 +64,7 @@ I7 & F5 to reader & Statistics tables and vector figures & SYS-3\\
 \begin{singlespace}
 \setlength{\LTcapwidth}{\linewidth}
 \begin{longtable}{@{}L{0.07\linewidth} L{0.23\linewidth} L{\dimexpr0.70\linewidth-4\tabcolsep\relax}@{}}
-\caption{Readability module interfaces.}\label{tab:readability-interfaces}\\
+\caption{Interpretability module interfaces.}\label{tab:readability-interfaces}\\
 \rowcolor{MidGray}
 \TableHeader{ID} & \TableHeader{From, to} & \TableHeader{Content}\\
 \midrule
@@ -148,7 +148,7 @@ PF-02 & The pipeline shall keep peak memory within 16~GB (+4~GB tolerance). & Pe
 \begin{singlespace}
 \setlength{\LTcapwidth}{\linewidth}
 \begin{longtable}{@{}L{0.09\linewidth} L{\dimexpr0.53\linewidth-8\tabcolsep\relax} L{0.14\linewidth} L{0.09\linewidth} L{0.15\linewidth}@{}}
-\caption{Main readability requirements (F3.5). Table~\ref{tab:readability-reqs-more} lists the rest.}\label{tab:readability-reqs}\\
+\caption{Main interpretability requirements (F3.5). Table~\ref{tab:readability-reqs-more} lists the rest.}\label{tab:readability-reqs}\\
 \rowcolor{MidGray}
 \TableHeader{ID} & \TableHeader{Requirement} & \TableHeader{Type; rank} & \TableHeader{Parent} & \TableHeader{Test}\\
 \midrule
@@ -165,7 +165,11 @@ RD-2 & When prose contains a heading, list item, or table row, the normalizer sh
 \addlinespace[3pt]
 RD-4 & The module shall not assign a prose grade to a skill labelled non-English. & Fault; critical & SYS-2 & T05.6\\
 \addlinespace[3pt]
-RD-6 & The module shall not label a grade as a quality score. & Fault; critical & SYS-2 & T05.6\\
+RD-6 & The module shall not label a grade or indicator as a quality score. & Fault; critical & SYS-2 & T05.6\\
+\addlinespace[3pt]
+RD-11 & The module shall record, for each distinct skill, whether its front matter parses, its name meets the specification, its description has 1 to 1,024 characters and states when to use the skill, and its body has at most 500 lines~\cite{agentskills2026spec}. & Functional; critical & SYS-1 & T05.7\\
+\addlinespace[3pt]
+RD-12 & The module shall compute the comment density of each code block and bundled script whose language the lexer identifies. & Functional; major & SYS-1 & T05.8\\
 \addlinespace[3pt]
 RD-10 & The module shall export the 40 extreme-graded English skills (20 highest, 20 lowest) for hand review. & Validation; major & RD-6 & T05.5\\
 \addlinespace[3pt]
@@ -329,13 +333,17 @@ RD-S3 & The module may relate readability to copy count. & Functional; stretch &
 RD-S4 & The module may compute Flesch Reading Ease for comparison with prior work on context files. & Functional; stretch & SN-2; ---\\
 \addlinespace[3pt]
 RD-S5 & The module may apply Scalabrino's model to Java code blocks. & Functional; stretch & SN-2; ---\\
+\addlinespace[3pt]
+RD-S6 & The module may add indicators for a name that differs from its folder, references to missing bundled files, and descriptions that overlap with other skills. & Functional; stretch & SN-1; ---\\
+\addlinespace[3pt]
+RD-S7 & The module may test, on a small sample, whether an agent selects the intended skill from its description. & Validation; stretch & SN-1; ---\\
 \end{longtable}
 \end{singlespace}
 
 \begin{singlespace}
 \setlength{\LTcapwidth}{\linewidth}
 \begin{longtable}{@{}L{0.09\linewidth} L{0.13\linewidth} L{\dimexpr0.42\linewidth-6\tabcolsep\relax} L{0.36\linewidth}@{}}
-\caption{Further readability tests (prototype P2).}\label{tab:readability-tests-more}\\
+\caption{Further interpretability tests (prototype P2).}\label{tab:readability-tests-more}\\
 \rowcolor{MidGray}
 \TableHeader{Test} & \TableHeader{Traces to} & \TableHeader{Procedure and data} & \TableHeader{Pass criterion}\\
 \midrule
@@ -353,6 +361,10 @@ T05.2 & RD-1.1 to RD-1.3; M3 & Compare formula outputs with hand calculations fr
 T05.3 & RD-3; M3 & Audit the language label on 200 randomly drawn skills. & Audit complete and precision reported. Below 0.90 triggers a review of the identifier.\\
 \addlinespace[3pt]
 T05.4 & RD-1.4; M3 & Compare scores with hand calculations from the published equation~\cite{posnett2011simpler} on 10 windows. & Scores agree within 0.01.\\
+\addlinespace[3pt]
+T05.7 & RD-11; M3, M6 & Compare each indicator with hand-checked values on 20 fixtures that break each rule, and audit the when-to-use check on 100 randomly drawn descriptions. & Fixtures match exactly; audit complete and precision reported. Below 0.90 triggers a revision of the check.\\
+\addlinespace[3pt]
+T05.8 & RD-12; M3 & Compare comment and code line counts with hand counts on 20 files from the five most common languages. & Counts agree on at least 19 of 20 files; each disagreement is documented.\\
 \addlinespace[3pt]
 \end{longtable}
 \end{singlespace}
@@ -389,7 +401,7 @@ T04 & Clone coverage
 \addlinespace[3pt]
 
 T05 & Readability
-& Compare implemented scores with reference calculations; separately assess whether the scores support the intended readability interpretation (Table~\ref{tab:readability-tests}, Appendix~\ref{app:requirements}).\\
+& Compare implemented scores with reference calculations; separately assess whether the scores support the intended interpretation (Table~\ref{tab:readability-tests}, Appendix~\ref{app:requirements}).\\
 
 \end{longtable}
 \end{singlespace}
@@ -443,14 +455,14 @@ T10\newline Containment
 \end{longtable}
 \end{singlespace}
 
-\CourseSubsection{Readability Test Plan}\label{app:readability-test-plan}
+\CourseSubsection{Interpretability Test Plan}\label{app:readability-test-plan}
 
-Table~\ref{tab:readability-tests} details the critical tests of T05, which belong to the metric prototype (P2) and repeat on the integrated pipeline (P3). Table~\ref{tab:readability-tests-more} lists T05.1 to T05.4.
+Table~\ref{tab:readability-tests} details the critical tests of T05, which belong to the metric prototype (P2) and repeat on the integrated pipeline (P3). Table~\ref{tab:readability-tests-more} lists T05.1 to T05.4, T05.7, and T05.8.
 
 \begin{singlespace}
 \setlength{\LTcapwidth}{\linewidth}
 \begin{longtable}{@{}L{0.09\linewidth} L{\dimexpr0.15\linewidth-2\tabcolsep\relax} L{\dimexpr0.40\linewidth-2\tabcolsep\relax} L{\dimexpr0.36\linewidth-2\tabcolsep\relax}@{}}
-\caption{Critical readability tests, with requirements and milestones.}\label{tab:readability-tests}\\
+\caption{Critical interpretability tests, with requirements and milestones.}\label{tab:readability-tests}\\
 \rowcolor{MidGray}
 \TableHeader{Test} & \TableHeader{Traces to} & \TableHeader{Procedure and data} & \TableHeader{Pass criterion}\\
 \midrule
@@ -473,9 +485,11 @@ Test records will identify the dataset or controlled inputs, configuration, expe
 
 \FloatBarrier
 \clearpage
-\CourseSection{Readability Pilot and Supporting Detail}\label{app:readability-pilot}
+\CourseSection{Interpretability Pilot and Supporting Detail}\label{app:readability-pilot}
 
-We ran the method on the official 13,000-skill GitSkills sample to check feasibility and choose the preprocessing.
+We first ran the specification indicators on the 12,763 files of the official 13,000-skill sample named exactly \texttt{SKILL.md}. Front matter parsed in 87.7\%, the name met the specification in 82.8\%, the description met the length rule in 88.4\%, and the body had at most 500 lines in 94.3\%. Only 48.4\% of descriptions said when to use the skill, judged by a list of English cue phrases (for example, ``use when'') that T05.7 will audit. The indicators took 3.6~ms per skill on one workstation, which projects to about two hours for the full dataset. These figures describe conformance to the specification only; whether conforming skills are selected or followed more reliably is not tested here.
+
+We then ran the reading-level method on the official 13,000-skill GitSkills sample to check feasibility and choose the preprocessing.
 Of the 13,000 distinct skills, 237 were not named exactly \texttt{SKILL.md}, 1,566 had invalid front matter, 679 were too short (a body under 300 characters or fewer than 30 words of prose), and 2,049 failed a simple English check.
 This left 8,469 skills from 5,653 repositories.
 Figure~\ref{fig:readability-pilot}a shows why the Markdown must be parsed before scoring: on raw text, the median grade rises from 9.1 to 12.2.
@@ -486,7 +500,7 @@ Keeping inline code as a one-word token instead of removing it lowers the median
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,keepaspectratio]{figures/readability-pilot.pdf}
-\caption{Readability pilot on English skills from the 13,000-skill GitSkills sample. (a)~Flesch--Kincaid grade of the body prose, with the Markdown parsed and as raw text. (b)~Body grade under both formulas, and Flesch--Kincaid grade of the description. Boxes show the interquartile range, and whiskers extend to 1.5 times that range.}
+\caption{Reading-level pilot on English skills from the 13,000-skill GitSkills sample. (a)~Flesch--Kincaid grade of the body prose, with the Markdown parsed and as raw text. (b)~Body grade under both formulas, and Flesch--Kincaid grade of the description. Boxes show the interquartile range, and whiskers extend to 1.5 times that range.}
 \label{fig:readability-pilot}
 \end{figure}
 

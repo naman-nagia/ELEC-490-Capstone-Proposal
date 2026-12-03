@@ -6,13 +6,11 @@ Verification will check metric calculations against independently established re
 
 Figure~\ref{fig:test-setup} (Appendix~\ref{app:requirements}) shows the test environment: a pinned Python environment on one team workstation, with inputs growing from controlled fixtures to the sample and then the full snapshot. Stakeholder needs are validated through hand-checked evidence of what each metric means for SN-1 and SN-4 (T02, T04, T05.5), the code comparison for SN-2 (T09), and a repeat run by a second team member for SN-3 (T07).
 
-Large samples make almost any difference statistically significant, so a finding counts as supported only when the metric's validation supports that interpretation, the 95\% confidence interval of Cliff's $\delta$ lies outside the negligible band $|\delta| < 0.147$~\cite{romano2006cliff}, and the direction agrees between the sample and the full dataset. Anything else is reported as inconclusive.
+Distributions are compared with the two-sided Mann--Whitney U test~\cite{mann1947test}, and each result states the exact $p$-value, Holm-adjusted across comparisons~\cite{holm1979simple}, rather than only ``significant''. Large samples make almost any difference significant, so each $p$-value is reported with the size of the difference, Cliff's $\delta$ with its 95\% confidence interval. A finding counts as supported only when the adjusted $p < 0.05$, the metric's validation supports that interpretation, the interval lies outside the negligible band $|\delta| < 0.147$~\cite{romano2006cliff}, and the direction agrees between the sample and the full dataset. Anything else is reported as inconclusive.
 
 \CourseSubsection{Metric Verification and Validation}
 
 Appendix~\ref{app:requirements} gives the planned metric verification and validation (Table~\ref{tab:testing-plan}).
-
-Appendix~\ref{app:readability-test-plan} gives the readability test plan.
 
 \CourseSubsection{Pipeline Verification}
 
@@ -22,5 +20,5 @@ Initial metric verification supports M3, integration testing supports M4, and pe
 
 Appendix~\ref{app:evaluation-acceptance} gives the evaluation and acceptance procedure.
 
-Appendix~\ref{app:requirements} lists critical readability tests, with requirements and milestones (Table~\ref{tab:readability-tests}), and further readability tests for prototype P2 (Table~\ref{tab:readability-tests-more}).
+Appendix~\ref{app:readability-test-plan} gives the interpretability test plan (Tables~\ref{tab:readability-tests} and~\ref{tab:readability-tests-more}).
 \label{end:s4}
