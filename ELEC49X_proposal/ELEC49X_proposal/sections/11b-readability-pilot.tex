@@ -381,11 +381,11 @@ T02 & Churn
 \addlinespace[3pt]
 
 T03 & Age
-& Compare calculated ages with expected values from known timestamps and a fixed reference date.\\
+& Compare calculated ages and flags with hand-calculated values for 20 records chosen to include every flag and one near-clone family, using the fixed snapshot date (AGE-01 to AGE-04). Compare \texttt{first\_commit\_at} with git log on the cloned-repository sample (AGE-05).\\
 \addlinespace[3pt]
 
 T04 & Clone coverage
-& Test CL-01 and CL-02 using sample skills with exact and near-clones. The test passes if matching hashes are grouped correctly, skills at or above the selected Jaccard threshold (80\% initially) are identified as near-clones, and the calculated clone coverage matches the expected results.\\
+& Check exact groups, near-clone links, family IDs, and both coverage figures on fixtures with known results (CL-01, CL-02, IF-04). Compare LSH candidates with an exhaustive comparison of all pilot pairs (CL-03), and label pairs sampled from each score band to select the threshold from 0.70, 0.80, and 0.90 (CL-04).\\
 \addlinespace[3pt]
 
 T05 & Readability
