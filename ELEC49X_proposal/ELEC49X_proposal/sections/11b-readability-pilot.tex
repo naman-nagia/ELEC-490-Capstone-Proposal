@@ -187,9 +187,15 @@ RD-S1 & The module may count vague terms per 100 words~\cite{femmer2017smells}. 
 \endhead
 \bottomrule
 \endfoot
-AGE-01 & The Age module shall calculate repository-level age in days from \texttt{first\_commit\_at} to a fixed collection date. & Correct age for every valid record & 0 calculation errors \\
+AGE-01 & For every record with \textit{history\_fetched} = 1, the Age module shall calculate file age in days from \texttt{first\_commit\_at} to the fixed July 2026 snapshot date. & Correct age for every dated record & 0 calculation errors \\
 \addlinespace[3pt]
-AGE-02 & The Age module shall flag missing, invalid, or future-dated timestamps without assigning a numerical age. & 100\% of invalid records flagged & 0 incorrect ages \\
+AGE-02 & The Age module shall flag records with no history, a first commit after the last, or a first commit before October 2025 or before the repository's \textit{created\_at}, without assigning an estimated age. & 100\% of such records flagged & 0 unflagged \\
+\addlinespace[3pt]
+AGE-03 & The Age module shall flag every record in a forked repository. & 100\% of forks flagged & 0 unflagged \\
+\addlinespace[3pt]
+AGE-04 & For every near-clone family with a dated member, the Age module shall report a family age from the earliest \texttt{first\_commit\_at} in the family. & 1 family age per dated family & 0 missing$^{*}$ \\
+\addlinespace[3pt]
+AGE-05 & On the cloned-repository sample, \texttt{first\_commit\_at} shall match the date git log records for the file being added. & $\geq$ 95\% within 1 day & $-$5 percentage points \\
 \addlinespace[3pt]
 CL-01 & The Clone Coverage module shall identify exact clone groups from matching \texttt{file\_sha} values and count all occurrences in each group. & Correct exact groups and coverage & 0 errors on reference examples \\
 \addlinespace[3pt]
